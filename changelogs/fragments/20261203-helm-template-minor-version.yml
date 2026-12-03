@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - helm_template - add ``api_versions`` support ``Capabilities.APIVersions`` when rendering.

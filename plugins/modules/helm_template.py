@@ -28,9 +28,12 @@ requirements:
 options:
   api_versions:
     description:
-      - Additional Kubernetes API versions used for Capabilities.APIVersions
+      - Kubernetes API versions to add to C(Capabilities.APIVersions) when rendering, e.g. C(monitoring.coreos.com/v1)
+        or C(monitoring.coreos.com/v1/ServiceMonitor).
+      - Values are matched exactly; pass both the group/version and group/version/kind forms if the chart checks both
     required: false
     type: list
+    version_added: 6.7.0
     elements: str
     default: []
   binary_path:
