@@ -4,6 +4,21 @@ Kubernetes Collection Release Notes
 
 .. contents:: Topics
 
+v5.5.1
+======
+
+Release Summary
+---------------
+
+This patch release includes bugfixes for the ``helm`` module utilities and the ``k8s`` modules to improve warning handling and Helm version detection.
+
+Bugfixes
+--------
+
+- k8s - warnings raised while processing a multi-document manifest are now shown to the user. They were previously nested under ``result.results[*].warnings``, where ansible-core never picked them up, so they were silently dropped whenever more than one resource was processed (https://github.com/ansible-collections/kubernetes.core/pull/1267).
+- k8s, k8s_service - emit warnings through ``AnsibleModule.warn`` instead of putting them in the result dict that is unpacked into ``exit_json``/``fail_json``. Passing ``warnings`` that way is deprecated since ansible-core 2.19 and will be removed in 2.23, so every run that produced a warning (for example the "No meaningful diff was generated" hint, warnings returned by the Kubernetes API, or ``validate`` findings) also emitted a deprecation warning (https://github.com/ansible-collections/kubernetes.core/pull/1267).
+- module_utils/helm - detect the Helm version when ``helm version`` prints it without the leading ``v`` (for example ``Version:"3.20.2"``), as some third-party Helm builds do. Previously all helm modules failed with ``Unable to determine Helm version`` (https://github.com/ansible-collections/kubernetes.core/pull/1285).
+
 v5.5.0
 ======
 
