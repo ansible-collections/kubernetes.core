@@ -14,7 +14,7 @@
         create_namespace: true
         wait: true
         wait_for_jobs: true
-        wait_timeout: "120s"
+        timeout: "120s"
       register: install
       ignore_errors: true
 

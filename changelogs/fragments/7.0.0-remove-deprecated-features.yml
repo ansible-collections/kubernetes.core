@@ -1,0 +1,5 @@
+---
+removed_features:
+  - helm - the previously deprecated ``wait_timeout`` parameter has been removed. Use ``timeout`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).
+  - k8s_exec - the previously deprecated ``return_code`` return value has been removed. Use ``rc`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).
+  - k8s_service - support for ``merge_type=json`` has been removed. Use ``kubernetes.core.k8s_json_patch`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).

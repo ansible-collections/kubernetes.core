@@ -439,8 +439,6 @@ Notes
 -----
 
 .. note::
-   - Return code ``rc`` for the command executed is added in output in version 2.2.0, and deprecates return code ``return_code``.
-   - Return code ``return_code`` for the command executed is added in output in version 1.0.0.
    - The authenticated user must have at least read access to the pods resource and write access to the pods/exec resource.
    - To avoid SSL certificate validation errors when ``validate_certs`` is *True*, the full certificate chain for the API server must be provided via ``ca_cert`` or in the kubeconfig file.
 
@@ -520,22 +518,6 @@ Common return values are documented `here <https://docs.ansible.com/projects/ans
                 <td></td>
                 <td>
                             <div>The command status code</div>
-                    <br/>
-                </td>
-            </tr>
-            <tr>
-                    <td class="elbow-placeholder">&nbsp;</td>
-                <td colspan="1">
-                    <div class="ansibleOptionAnchor" id="return-"></div>
-                    <b>return_code</b>
-                    <a class="ansibleOptionLink" href="#return-" title="Permalink to this return value"></a>
-                    <div style="font-size: small">
-                      <span style="color: purple">integer</span>
-                    </div>
-                </td>
-                <td></td>
-                <td>
-                            <div>The command status code. This attribute is deprecated and will be removed in version 7.0.0. Use RV(result.rc) instead.</div>
                     <br/>
                 </td>
             </tr>
