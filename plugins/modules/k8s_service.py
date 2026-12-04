@@ -31,14 +31,14 @@ options:
     - Whether to override the default patch merge approach with a specific type. By default, the strategic
       merge will typically be used.
     - For example, Custom Resource Definitions typically aren't updatable by the usual strategic merge. You may
-      want to use C(merge) if you see "strategic merge patch format is not supported"
+      want to use C(merge) if you see "strategic merge patch format is not supported".
     - See U(https://kubernetes.io/docs/tasks/run-application/update-api-object-kubectl-patch/#use-a-json-merge-patch-to-update-a-deployment)
-    - If more than one C(merge_type) is given, the merge_types will be tried in order
-    - This defaults to C(['strategic-merge', 'merge']), which is ideal for using the same parameters
+    - If more than one C(merge_type) is given, the merge_types will be tried in order.
+      This defaults to C(['strategic-merge', 'merge']), which is ideal for using the same parameters
       on resource kinds that combine Custom Resources and built-in resources.
-    - I(merge_type=json) has been deprecated and will be removed in version 7.0.0. Use M(kubernetes.core.k8s_json_patch) instead.
+    - Mutually exclusive with C(apply).
+    - I(merge_type=json) has been removed in version 7.0.0. Please use M(kubernetes.core.k8s_json_patch) instead.
     choices:
-    - json
     - merge
     - strategic-merge
     type: list
@@ -79,7 +79,7 @@ options:
     - C(apply) compares the desired resource definition with the previously supplied resource definition,
       ignoring properties that are automatically generated
     - C(apply) works better with Services than 'force=yes'
-    - mutually exclusive with C(merge_type)
+    - Mutually exclusive with C(merge_type).
     default: False
     type: bool
 
@@ -180,7 +180,7 @@ SERVICE_ARG_SPEC = {
     "merge_type": {
         "type": "list",
         "elements": "str",
-        "choices": ["json", "merge", "strategic-merge"],
+        "choices": ["merge", "strategic-merge"],
     },
     "selector": {"type": "dict"},
     "type": {
@@ -251,15 +251,6 @@ def main():
         argument_spec=argspec(),
         supports_check_mode=True,
     )
-
-    # Add deprecation warning for merge_type=json
-    merge_type = module.params.get("merge_type")
-    if merge_type and "json" in merge_type:
-        module.deprecate(
-            "The 'merge_type=json' option is deprecated and will be removed in version 7.0.0. Use the 'kubernetes.core.k8s_json_patch' module instead.",
-            version="7.0.0",
-            collection_name="kubernetes.core",
-        )
 
     try:
         client = get_api_client(module=module)

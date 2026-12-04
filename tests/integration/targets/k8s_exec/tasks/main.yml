@@ -65,7 +65,6 @@
       assert:
         that:
           - command_status.rc != 0
-          - command_status.return_code != 0
 
     - name: Create a multi container pod
       k8s:
