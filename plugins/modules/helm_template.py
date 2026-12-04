@@ -26,6 +26,16 @@ requirements:
   - "yaml (https://pypi.org/project/PyYAML/)"
 
 options:
+  api_versions:
+    description:
+      - Kubernetes API versions to add to C(Capabilities.APIVersions) when rendering, e.g. C(monitoring.coreos.com/v1)
+        or C(monitoring.coreos.com/v1/ServiceMonitor).
+      - Values are matched exactly; pass both the group/version and group/version/kind forms if the chart checks both
+    required: false
+    type: list
+    version_added: 6.7.0
+    elements: str
+    default: []
   binary_path:
     description:
       - The path of a helm binary to use.
@@ -252,6 +262,7 @@ def template(
     include_crds=False,
     set_values=None,
     plain_http=False,
+    api_versions=None,
 ):
     cmd += " template "
 
@@ -304,6 +315,10 @@ def template(
     if set_values:
         cmd += " " + set_values
 
+    if api_versions:
+        for api_version in api_versions:
+            cmd += " --api-versions " + api_version
+
     return cmd
 
 
@@ -327,6 +342,7 @@ def main():
             update_repo_cache=dict(type="bool", default=False),
             set_values=dict(type="list", elements="dict"),
             plain_http=dict(type="bool", default=False),
+            api_versions=dict(type="list", default=[], elements="str"),
         ),
         supports_check_mode=True,
     )
@@ -348,6 +364,7 @@ def main():
     update_repo_cache = module.params.get("update_repo_cache")
     set_values = module.params.get("set_values")
     plain_http = module.params.get("plain_http")
+    api_versions = module.params.get("api_versions")
 
     if not IMP_YAML:
         module.fail_json(msg=missing_required_lib("yaml"), exception=IMP_YAML_ERR)
@@ -391,6 +408,7 @@ def main():
         include_crds=include_crds,
         set_values=set_values_args,
         plain_http=plain_http,
+        api_versions=api_versions,
     )
 
     if not check_mode:
