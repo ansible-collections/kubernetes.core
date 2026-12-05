@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - "k8s - client-side apply (`apply: true`) no longer reports `changed` on every run for resources that declare an explicitly empty list (for example `rules: []` of an RBAC `Role`) when the API returns the field as null or omits it (https://github.com/ansible-collections/kubernetes.core/issues/1291)."
