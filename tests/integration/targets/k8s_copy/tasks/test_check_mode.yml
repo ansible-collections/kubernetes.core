@@ -50,7 +50,7 @@
       pod: '{{ pod_with_one_container.name }}'
       command: "test -e {{ pod_dir_path }}/ansible.txt"
     register: test_file
-    failed_when: test_file.return_code == 0
+    failed_when: test_file.rc == 0
 
   - name: Copy directory into Pod
     k8s_cp:
@@ -73,7 +73,7 @@
       pod: '{{ pod_with_one_container.name }}'
       command: "test -e {{ pod_dir_path }}/mydir"
     register: test_dir
-    failed_when: test_dir.return_code == 0
+    failed_when: test_dir.rc == 0
 
   # Test copy from pod using check_mode=true
   - name: Copy file from Pod into local file system

@@ -31,8 +31,6 @@ requirements:
   - "PyYAML >= 3.11"
 
 notes:
-  - Return code C(rc) for the command executed is added in output in version 2.2.0, and deprecates return code C(return_code).
-  - Return code C(return_code) for the command executed is added in output in version 1.0.0.
   - The authenticated user must have at least read access to the pods resource and write access to the pods/exec resource.
 
 options:
@@ -117,9 +115,6 @@ result:
        description: The command status code
        type: int
        version_added: 2.2.0
-     return_code:
-       description: The command status code. This attribute is deprecated and will be removed in version 7.0.0. Use RV(result.rc) instead.
-       type: int
 """
 
 import copy
@@ -219,20 +214,12 @@ def execute_module(module, client):
     else:
         rc = int(err["details"]["causes"][0]["message"])
 
-    # Add deprecation warning for return_code return value
-    module.deprecate(
-        "The 'return_code' return value is deprecated and will be removed in version 7.0.0. Use 'rc' instead.",
-        version="7.0.0",
-        collection_name="kubernetes.core",
-    )
-
     module.exit_json(
         # Some command might change environment, but ultimately failing at end
         changed=True,
         stdout="".join(stdout),
         stderr="".join(stderr),
         rc=rc,
-        return_code=rc,
     )
 
 

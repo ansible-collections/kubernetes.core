@@ -191,7 +191,7 @@ options:
       - When I(release_state) is set to C(present), wait until all Pods, PVCs, Services,
         and minimum number of Pods of a Deployment are in a ready state before marking the release as successful.
       - When I(release_state) is set to C(absent), will wait until all the resources are deleted before returning.
-        It will wait for as long as I(wait_timeout). This feature requires helm>=3.7.0. Added in version 2.3.0.
+        It will wait for as long as I(timeout). This feature requires helm>=3.7.0. Added in version 2.3.0.
     default: False
     type: bool
   wait_for_jobs:
@@ -203,16 +203,10 @@ options:
     version_added: 6.6.0
     default: False
     type: bool
-  wait_timeout:
-    description:
-      - Timeout when wait option is enabled (helm2 is a number of seconds, helm3 is a duration).
-      - The use of I(wait_timeout) to wait for kubernetes commands to complete has been deprecated and will be removed in version 7.0.0. Use O(timeout) instead.
-    type: str
   timeout:
     description:
       - A Go duration (described here I(https://pkg.go.dev/time#ParseDuration)) value to wait for Kubernetes commands to complete. This defaults to 5m0s.
-      - similar to C(wait_timeout) but does not required C(wait) to be activated.
-      - Mutually exclusive with C(wait_timeout).
+      - Does not require I(wait) to be activated.
     type: str
     version_added: 2.3.0
   atomic:
@@ -699,7 +693,6 @@ def deploy(
     chart_name,
     wait,
     wait_for_jobs,
-    wait_timeout,
     disable_hook,
     force,
     values_files,
@@ -768,8 +761,6 @@ def deploy(
                 )
             else:
                 deploy_command += " --wait-for-jobs"
-        if wait_timeout is not None:
-            deploy_command += " --timeout " + wait_timeout
 
     if atomic:
         # Helm v4 renamed '--atomic' to '--rollback-on-failure'. The old flag is
@@ -888,7 +879,7 @@ def deploy(
     return deploy_command
 
 
-def delete(command, release_name, purge, disable_hook, wait, wait_timeout):
+def delete(command, release_name, purge, disable_hook, wait, timeout=None):
     """
     Delete release chart
     """
@@ -904,8 +895,8 @@ def delete(command, release_name, purge, disable_hook, wait, wait_timeout):
     if wait:
         delete_command += " --wait"
 
-    if wait_timeout is not None:
-        delete_command += " --timeout " + wait_timeout
+    if timeout:
+        delete_command += " --timeout " + timeout
 
     delete_command += " " + release_name
 
@@ -1082,7 +1073,6 @@ def argument_spec():
             "purge": {"type": "bool", "default": True},
             "wait": {"type": "bool", "default": False},
             "wait_for_jobs": {"type": "bool", "default": False},
-            "wait_timeout": {"type": "str"},
             "timeout": {"type": "str"},
             "atomic": {"type": "bool", "default": False},
             "server_side": {"type": "str", "choices": ["auto", "true", "false"]},
@@ -1121,20 +1111,11 @@ def main():
         mutually_exclusive=[
             ("context", "ca_cert"),
             ("replace", "history_max"),
-            ("wait_timeout", "timeout"),
             ("force", "server_side"),
             ("force", "force_conflicts"),
         ],
         supports_check_mode=True,
     )
-
-    # Add deprecation warning for wait_timeout
-    if module.params.get("wait_timeout") is not None:
-        module.deprecate(
-            "The 'wait_timeout' parameter is deprecated and will be removed in version 7.0.0. Use 'timeout' instead.",
-            version="7.0.0",
-            collection_name="kubernetes.core",
-        )
 
     if not IMP_YAML:
         module.fail_json(msg=missing_required_lib("yaml"), exception=IMP_YAML_ERR)
@@ -1160,7 +1141,6 @@ def main():
     purge = module.params.get("purge")
     wait = module.params.get("wait")
     wait_for_jobs = module.params.get("wait_for_jobs")
-    wait_timeout = module.params.get("wait_timeout")
     atomic = module.params.get("atomic")
     cleanup_on_fail = module.params.get("cleanup_on_fail")
     server_side = module.params.get("server_side")
@@ -1231,7 +1211,7 @@ def main():
                     wait = False
 
             helm_cmd = delete(
-                helm_cmd, release_name, purge, disable_hook, wait, wait_timeout
+                helm_cmd, release_name, purge, disable_hook, wait, timeout
             )
             changed = True
     elif release_state == "present":
@@ -1293,7 +1273,6 @@ def main():
                 chart_ref,
                 wait,
                 wait_for_jobs,
-                wait_timeout,
                 disable_hook,
                 False,
                 values_files=values_files,
@@ -1380,7 +1359,6 @@ def main():
                     chart_ref,
                     wait,
                     wait_for_jobs,
-                    wait_timeout,
                     disable_hook,
                     force,
                     values_files=values_files,
