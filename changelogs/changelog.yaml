@@ -1360,3 +1360,30 @@ releases:
     - deprecate-enable-turbo-mode.yml
     - fix-ansible-lint-warnings.yaml
     release_date: '2026-09-16'
+  6.6.1:
+    changes:
+      bugfixes:
+      - helm - Remove `--plain-http` option from `helm diff upgrade`, as it is not
+        supported by the helm-diff plugin (https://github.com/ansible-collections/kubernetes.core/pull/1232).
+      - k8s - warnings raised while processing a multi-document manifest are now shown
+        to the user. They were previously nested under ``result.results[*].warnings``,
+        where ansible-core never picked them up, so they were silently dropped whenever
+        more than one resource was processed (https://github.com/ansible-collections/kubernetes.core/pull/1267).
+      - k8s, k8s_service - emit warnings through ``AnsibleModule.warn`` instead of
+        putting them in the result dict that is unpacked into ``exit_json``/``fail_json``.
+        Passing ``warnings`` that way is deprecated since ansible-core 2.19 and will
+        be removed in 2.23, so every run that produced a warning (for example the
+        "No meaningful diff was generated" hint, warnings returned by the Kubernetes
+        API, or ``validate`` findings) also emitted a deprecation warning (https://github.com/ansible-collections/kubernetes.core/pull/1267).
+      - module_utils/helm - detect the Helm version when ``helm version`` prints it
+        without the leading ``v`` (for example ``Version:"3.20.2"``), as some third-party
+        Helm builds do. Previously all helm modules failed with ``Unable to determine
+        Helm version`` (https://github.com/ansible-collections/kubernetes.core/pull/1285).
+      release_summary: This patch release includes bugfixes for the ``helm`` and ``helm_diff``
+        modules to improve version detection and plugin compatibility.
+    fragments:
+    - 1285-helm-version-without-v-prefix.yml
+    - 20260309-fix-helm-diff-plain-http.yml
+    - 20260917-runner-warnings-module-warn.yaml
+    - 6.6.1.yml
+    release_date: '2026-12-08'
