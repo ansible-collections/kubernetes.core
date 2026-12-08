@@ -104,7 +104,7 @@ You can also include it in a `requirements.yml` file and install it via `ansible
 ---
 collections:
   - name: kubernetes.core
-    version: 5.5.0
+    version: 5.5.1
 ```
 
 ### Installing the Kubernetes Python Library
