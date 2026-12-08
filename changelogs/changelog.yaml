@@ -1386,4 +1386,4 @@ releases:
     - 20260309-fix-helm-diff-plain-http.yml
     - 20260917-runner-warnings-module-warn.yaml
     - 6.6.1.yml
-    release_date: '2026-12-04'
+    release_date: '2026-12-08'
