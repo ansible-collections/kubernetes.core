@@ -1224,4 +1224,4 @@ releases:
     - 1285-helm-version-without-v-prefix.yml
     - 20260917-runner-warnings-module-warn.yaml
     - 5.5.1.yml
-    release_date: '2026-12-04'
+    release_date: '2026-12-08'
