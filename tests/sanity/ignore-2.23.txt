@@ -39,3 +39,5 @@ tests/integration/targets/helm_diff/files/test-chart-reuse-values/templates/conf
 tests/integration/targets/helm_diff/files/test-chart-deployment-time/templates/configmap.yaml yamllint!skip
 plugins/modules/helm.py validate-modules:bad-return-value-key
 plugins/modules/helm_info.py validate-modules:bad-return-value-key
+plugins/lookup/k8s.py pylint:collection-deprecated-version
+plugins/module_utils/ansiblemodule.py pylint:collection-deprecated-version

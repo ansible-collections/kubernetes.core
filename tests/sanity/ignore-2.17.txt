@@ -32,3 +32,7 @@ plugins/modules/k8s_service.py validate-modules:return-syntax-error
 plugins/modules/k8s_taint.py validate-modules:return-syntax-error
 tests/integration/targets/helm_diff/files/test-chart-reuse-values/templates/configmap.yaml yamllint!skip
 tests/integration/targets/helm_diff/files/test-chart-deployment-time/templates/configmap.yaml yamllint!skip
+plugins/lookup/k8s.py pylint:collection-deprecated-version
+plugins/module_utils/ansiblemodule.py pylint:collection-deprecated-version
+plugins/modules/helm.py pylint:collection-deprecated-version
+plugins/modules/helm_info.py pylint:collection-deprecated-version
