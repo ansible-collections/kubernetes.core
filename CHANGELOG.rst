@@ -4,6 +4,26 @@ Kubernetes Collection Release Notes
 
 .. contents:: Topics
 
+v7.0.0
+======
+
+Release Summary
+---------------
+
+This major release removes previously deprecated features from ``helm``, ``k8s_exec``, and ``k8s_service``. It also fixes ``k8s_cp`` directory copies from pods by passing probe commands as lists for newer Kubernetes Python clients.
+
+Removed Features (previously deprecated)
+----------------------------------------
+
+- helm - the previously deprecated ``wait_timeout`` parameter has been removed. Use ``timeout`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).
+- k8s_exec - the previously deprecated ``return_code`` return value has been removed. Use ``rc`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).
+- k8s_service - support for ``merge_type=json`` has been removed. Use ``kubernetes.core.k8s_json_patch`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).
+
+Bugfixes
+--------
+
+- k8s_cp - pass pod exec probe commands (``find``/``echo`` and shell discovery) as lists rather than strings when copying a directory from a pod, so newer Kubernetes Python clients that require ``command`` to be a list no longer fail with ``Input should be a valid list`` (https://github.com/ansible-collections/kubernetes.core/pull/1299).
+
 v6.6.1
 ======
 
@@ -360,15 +380,15 @@ This release includes minor changes, bug fixes and also bumps ``ansible-lint`` v
 Minor Changes
 -------------
 
+- Bump version of ``ansible-lint`` to 25.1.2 (https://github.com/ansible-collections/kubernetes.core/pull/919).
 - action/k8s_info - update templating mechanism with changes from ``ansible-core 2.19`` (https://github.com/ansible-collections/kubernetes.core/pull/888).
 - helm - add ``reset_then_reuse_values`` support to helm module (https://github.com/ansible-collections/kubernetes.core/issues/803).
-- helm - add support for ``insecure_skip_tls_verify`` option to helm and ``helm_repository`` (https://github.com/ansible-collections/kubernetes.core/issues/694).
-- kubernetes.core - Bump version of ``ansible-lint`` to ``25.1.2`` (https://github.com/ansible-collections/kubernetes.core/pull/919).
+- helm - add support for ``insecure_skip_tls_verify`` option to helm and helm_repository(https://github.com/ansible-collections/kubernetes.core/issues/694).
 
 Bugfixes
 --------
 
-- module_utils/k8s/service - fix issue when trying to delete resource using `delete_options` and `check_mode=true` (https://github.com/ansible-collections/kubernetes.core/issues/892).
+- module_utils/k8s/service - fix issue when trying to delete resource using ``delete_options`` and ``check_mode=true`` (https://github.com/ansible-collections/kubernetes.core/issues/892).
 
 v5.2.0
 ======
