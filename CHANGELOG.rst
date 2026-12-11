@@ -4,6 +4,42 @@ Kubernetes Collection Release Notes
 
 .. contents:: Topics
 
+v7.0.0
+======
+
+Release Summary
+---------------
+
+This major release removes previously deprecated features from ``helm``, ``k8s_exec``, and ``k8s_service``. It also fixes ``k8s_cp`` directory copies from pods by passing probe commands as lists for newer Kubernetes Python clients.
+
+Removed Features (previously deprecated)
+----------------------------------------
+
+- helm - the previously deprecated ``wait_timeout`` parameter has been removed. Use ``timeout`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).
+- k8s_exec - the previously deprecated ``return_code`` return value has been removed. Use ``rc`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).
+- k8s_service - support for ``merge_type=json`` has been removed. Use ``kubernetes.core.k8s_json_patch`` instead (https://github.com/ansible-collections/kubernetes.core/issues/1239).
+
+Bugfixes
+--------
+
+- k8s_cp - pass pod exec probe commands (``find``/``echo`` and shell discovery) as lists rather than strings when copying a directory from a pod, so newer Kubernetes Python clients that require ``command`` to be a list no longer fail with ``Input should be a valid list`` (https://github.com/ansible-collections/kubernetes.core/pull/1299).
+
+v6.6.1
+======
+
+Release Summary
+---------------
+
+This patch release includes bugfixes for the ``helm`` and ``helm_diff`` modules to improve version detection and plugin compatibility.
+
+Bugfixes
+--------
+
+- helm - Remove `--plain-http` option from `helm diff upgrade`, as it is not supported by the helm-diff plugin (https://github.com/ansible-collections/kubernetes.core/pull/1232).
+- k8s - warnings raised while processing a multi-document manifest are now shown to the user. They were previously nested under ``result.results[*].warnings``, where ansible-core never picked them up, so they were silently dropped whenever more than one resource was processed (https://github.com/ansible-collections/kubernetes.core/pull/1267).
+- k8s, k8s_service - emit warnings through ``AnsibleModule.warn`` instead of putting them in the result dict that is unpacked into ``exit_json``/``fail_json``. Passing ``warnings`` that way is deprecated since ansible-core 2.19 and will be removed in 2.23, so every run that produced a warning (for example the "No meaningful diff was generated" hint, warnings returned by the Kubernetes API, or ``validate`` findings) also emitted a deprecation warning (https://github.com/ansible-collections/kubernetes.core/pull/1267).
+- module_utils/helm - detect the Helm version when ``helm version`` prints it without the leading ``v`` (for example ``Version:"3.20.2"``), as some third-party Helm builds do. Previously all helm modules failed with ``Unable to determine Helm version`` (https://github.com/ansible-collections/kubernetes.core/pull/1285).
+
 v6.6.0
 ======
 
@@ -195,6 +231,21 @@ Breaking Changes / Porting Guide
 - Remove deprecated ``k8s`` invetory plugin (https://github.com/ansible-collections/kubernetes.core/pull/867).
 - Remove support for ``ansible-core<2.16`` (https://github.com/ansible-collections/kubernetes.core/pull/867).
 
+v5.5.1
+======
+
+Release Summary
+---------------
+
+This patch release includes bugfixes for the ``helm`` module utilities and the ``k8s`` modules to improve warning handling and Helm version detection.
+
+Bugfixes
+--------
+
+- k8s - warnings raised while processing a multi-document manifest are now shown to the user. They were previously nested under ``result.results[*].warnings``, where ansible-core never picked them up, so they were silently dropped whenever more than one resource was processed (https://github.com/ansible-collections/kubernetes.core/pull/1267).
+- k8s, k8s_service - emit warnings through ``AnsibleModule.warn`` instead of putting them in the result dict that is unpacked into ``exit_json``/``fail_json``. Passing ``warnings`` that way is deprecated since ansible-core 2.19 and will be removed in 2.23, so every run that produced a warning (for example the "No meaningful diff was generated" hint, warnings returned by the Kubernetes API, or ``validate`` findings) also emitted a deprecation warning (https://github.com/ansible-collections/kubernetes.core/pull/1267).
+- module_utils/helm - detect the Helm version when ``helm version`` prints it without the leading ``v`` (for example ``Version:"3.20.2"``), as some third-party Helm builds do. Previously all helm modules failed with ``Unable to determine Helm version`` (https://github.com/ansible-collections/kubernetes.core/pull/1285).
+
 v5.5.0
 ======
 
@@ -329,15 +380,15 @@ This release includes minor changes, bug fixes and also bumps ``ansible-lint`` v
 Minor Changes
 -------------
 
+- Bump version of ``ansible-lint`` to 25.1.2 (https://github.com/ansible-collections/kubernetes.core/pull/919).
 - action/k8s_info - update templating mechanism with changes from ``ansible-core 2.19`` (https://github.com/ansible-collections/kubernetes.core/pull/888).
 - helm - add ``reset_then_reuse_values`` support to helm module (https://github.com/ansible-collections/kubernetes.core/issues/803).
-- helm - add support for ``insecure_skip_tls_verify`` option to helm and ``helm_repository`` (https://github.com/ansible-collections/kubernetes.core/issues/694).
-- kubernetes.core - Bump version of ``ansible-lint`` to ``25.1.2`` (https://github.com/ansible-collections/kubernetes.core/pull/919).
+- helm - add support for ``insecure_skip_tls_verify`` option to helm and helm_repository(https://github.com/ansible-collections/kubernetes.core/issues/694).
 
 Bugfixes
 --------
 
-- module_utils/k8s/service - fix issue when trying to delete resource using `delete_options` and `check_mode=true` (https://github.com/ansible-collections/kubernetes.core/issues/892).
+- module_utils/k8s/service - fix issue when trying to delete resource using ``delete_options`` and ``check_mode=true`` (https://github.com/ansible-collections/kubernetes.core/issues/892).
 
 v5.2.0
 ======
