@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - k8s_drain - require ``force`` to delete a pod that is not managed by a controller when the pod also uses ``emptyDir`` volumes. Previously such a pod was deleted when only ``delete_emptydir_data`` was set, as it was checked only for local storage.

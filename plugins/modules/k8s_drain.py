@@ -223,11 +223,14 @@ def filter_pods(pods, force, ignore_daemonset, delete_emptydir_data):
 
         if is_daemonset_managed:
             daemonSet.append((pod.metadata.namespace, pod.metadata.name))
-        elif has_local_storage:
+            continue
+
+        # A pod that is unmanaged and uses local storage must pass both checks.
+        if has_local_storage:
             localStorage.append((pod.metadata.namespace, pod.metadata.name))
-        elif not owner_ref:
+        if not owner_ref:
             unmanaged.append((pod.metadata.namespace, pod.metadata.name))
-        else:
+        if owner_ref and not has_local_storage:
             to_delete.append((pod.metadata.namespace, pod.metadata.name))
 
     warnings, errors, info = [], [], []
@@ -247,7 +250,8 @@ def filter_pods(pods, force, ignore_daemonset, delete_emptydir_data):
                     pod_names
                 )
             )
-            to_delete += unmanaged
+            # Pods with local storage are added below.
+            to_delete += [pod for pod in unmanaged if pod not in localStorage]
 
     # mirror pods warning
     if mirror:
