@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - k8s_drain - honour ``delete_options.terminate_grace_period`` set to ``0``. The value was ignored, so pods were evicted or deleted with their default grace period instead of immediately.

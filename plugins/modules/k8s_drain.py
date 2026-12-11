@@ -290,7 +290,7 @@ class K8sDrainAnsible(object):
         # delete options
         self._drain_options = module.params.get("delete_options", {})
         self._delete_options = None
-        if self._drain_options.get("terminate_grace_period"):
+        if self._drain_options.get("terminate_grace_period") is not None:
             self._delete_options = V1DeleteOptions(
                 grace_period_seconds=self._drain_options.get("terminate_grace_period")
             )
