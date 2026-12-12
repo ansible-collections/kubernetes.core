@@ -17,8 +17,11 @@ from __future__ import absolute_import, division, print_function
 
 __metaclass__ = type
 
+import pytest
+
 from ansible_collections.kubernetes.core.plugins.module_utils.apply import (
     apply_patch,
+    get_delta,
     merge,
 )
 
@@ -458,6 +461,54 @@ def test_merges():
             )
             == test["expected"]
         )
+
+
+@pytest.mark.parametrize(
+    "last_applied,actual,desired,expected_delta,expected_patch",
+    [
+        (dict(rules=[]), dict(rules=None), dict(rules=[]), {}, {}),
+        (dict(rules=[]), {}, dict(rules=[]), {}, {}),
+        (
+            dict(rules=[dict(verbs=["get"])]),
+            dict(rules=[dict(verbs=["get"])]),
+            dict(rules=[]),
+            {},
+            dict(rules=[]),
+        ),
+        (
+            dict(rules=[]),
+            dict(rules=None),
+            dict(rules=[dict(verbs=["get"])]),
+            dict(rules=[dict(verbs=["get"])]),
+            dict(rules=[dict(verbs=["get"])]),
+        ),
+        ({}, dict(rules=None), dict(rules=[]), dict(rules=[]), dict(rules=[])),
+        (
+            dict(rules=[dict(verbs=["get"])]),
+            dict(rules=None),
+            dict(rules=[]),
+            dict(rules=[]),
+            dict(rules=[]),
+        ),
+    ],
+    ids=[
+        "null-empty",
+        "missing-empty",
+        "populated-empty",
+        "null-populated",
+        "first-apply-empty",
+        "populated-last-null-empty",
+    ],
+)
+def test_get_delta_lists(last_applied, actual, desired, expected_delta, expected_patch):
+    assert get_delta(last_applied, actual, desired, "Role") == expected_delta
+    assert merge(last_applied, desired, actual, "Role") == expected_patch
+
+
+@pytest.mark.parametrize("desired_value", [dict(key="value"), "value", {}, None])
+def test_get_delta_null_non_list(desired_value):
+    desired = dict(field=desired_value)
+    assert get_delta(desired, dict(field=None), desired, "Role") == desired
 
 
 def test_apply_patch():

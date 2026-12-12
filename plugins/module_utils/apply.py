@@ -299,6 +299,12 @@ def get_delta(last_applied, actual, desired, position=None):
             this_position = "%s.%s" % (position, k)
         actual_value = actual.get(k)
         if actual_value is None:
+            if (
+                isinstance(desired_value, list)
+                and not desired_value
+                and last_applied.get(k) == []
+            ):
+                continue
             patch[k] = desired_value
         elif isinstance(desired_value, dict):
             p = get_delta(
