@@ -14,12 +14,31 @@ import json
 from ansible.module_utils import basic
 from ansible.module_utils.common.text.converters import to_bytes
 
+_module_args_ctx = None
+
 
 def set_module_args(args):
-    """prepare arguments so that they will be picked up during module creation"""
+    global _module_args_ctx
+
+    if "_ansible_remote_tmp" not in args:
+        args["_ansible_remote_tmp"] = "/tmp"
+    if "_ansible_keep_remote_files" not in args:
+        args["_ansible_keep_remote_files"] = False
+
+    try:
+        from ansible.module_utils.testing import patch_module_args
+    except ImportError:
+        patch_module_args = None
+
+    if patch_module_args is not None:
+        if _module_args_ctx is not None:
+            _module_args_ctx.__exit__(None, None, None)
+        _module_args_ctx = patch_module_args(args)
+        _module_args_ctx.__enter__()
+        return
+
     args = json.dumps({"ANSIBLE_MODULE_ARGS": args})
     basic._ANSIBLE_ARGS = to_bytes(args)
-
 
 class AnsibleExitJson(Exception):
     """Exception class to be raised by module.exit_json and caught by the test case"""
