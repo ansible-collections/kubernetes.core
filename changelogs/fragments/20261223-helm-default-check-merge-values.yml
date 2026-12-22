@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - helm - Merge ``values_files`` and ``release_values`` the way Helm does in the default idempotency check, so that changed ``release_values`` are no longer ignored when ``values_files`` is set.
