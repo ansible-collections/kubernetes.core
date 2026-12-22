@@ -536,6 +536,7 @@ except ImportError:
     IMP_YAML = False
 
 from ansible.module_utils.basic import missing_required_lib
+from ansible.module_utils.common.dict_transformations import dict_merge
 from ansible_collections.kubernetes.core.plugins.module_utils.helm import (
     AnsibleHelmModule,
     parse_helm_plugin_list,
@@ -910,8 +911,7 @@ def load_values_files(values_files):
             content = yaml.safe_load(fd)
             if not isinstance(content, dict):
                 continue
-            for k, v in content.items():
-                values[k] = v
+            values = dict_merge(values, content)
     return values
 
 
@@ -1031,10 +1031,9 @@ def default_check(release_status, chart_info, values=None, values_files=None):
         chart_app_version is None and released_app_version == ""
     )
 
-    if values_files:
-        values_match = release_status["values"] == load_values_files(values_files)
-    else:
-        values_match = release_status["values"] == values
+    # Helm merges the values files in order, then the release values on top
+    expected_values = dict_merge(load_values_files(values_files), values or {})
+    values_match = release_status["values"] == expected_values
     return (
         not values_match
         or (chart_info["name"] + "-" + chart_info["version"]) != release_status["chart"]
