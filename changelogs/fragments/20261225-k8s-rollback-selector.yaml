@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - k8s_rollback - use only the previous revisions of the resource being rolled back. The label selector matched label keys only, so the pod template of another Deployment or DaemonSet could be applied, or the rollback failed (https://github.com/ansible-collections/kubernetes.core/pull/1318).
