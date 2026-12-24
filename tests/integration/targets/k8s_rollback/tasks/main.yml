@@ -585,6 +585,58 @@
           - result.rollback_info[0].method == "patch"
           - result.rollback_info[0].body is defined
 
+    # The selector of rollback-web also matches the pods of rollback-api
+    - name: Create two revisions of deployments with overlapping selectors
+      k8s:
+        state: present
+        wait: yes
+        wait_timeout: "{{ k8s_wait_timeout }}"
+        definition:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: "{{ item.0.name }}"
+            namespace: "{{ namespace }}"
+          spec:
+            replicas: 1
+            selector:
+              matchLabels: "{{ item.0.labels }}"
+            template:
+              metadata:
+                labels: "{{ item.0.labels }}"
+              spec:
+                containers:
+                  - name: nginx
+                    image: "{{ item.0.images[item.1] }}"
+      loop: "{{ deployments | product([0, 1]) | list }}"
+      vars:
+        deployments:
+          - name: rollback-api
+            labels: {app: rollback-shop, role: api}
+            images: ["nginx:1.19", "nginx:1.20"]
+          - name: rollback-web
+            labels: {app: rollback-shop}
+            images: ["nginx:1.17", "nginx:1.18"]
+
+    - name: Roll back only rollback-web
+      k8s_rollback:
+        api_version: apps/v1
+        kind: Deployment
+        name: rollback-web
+        namespace: "{{ namespace }}"
+
+    - name: Read rollback-web
+      k8s_info:
+        kind: Deployment
+        name: rollback-web
+        namespace: "{{ namespace }}"
+      register: result
+
+    - name: Validate that rollback-web was rolled back to its own previous revision
+      assert:
+        that:
+          - result.resources[0].spec.template.spec.containers[0].image == "nginx:1.17"
+
   always:
     - name: Delete {{ namespace }} namespace
       k8s:

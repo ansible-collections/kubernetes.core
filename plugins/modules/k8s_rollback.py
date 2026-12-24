@@ -156,13 +156,24 @@ def perform_action(svc, resource):
         managed_resource["api_version"],
         "",
         module.params["namespace"],
-        resource["spec"]["selector"]["matchLabels"],
+        [
+            "{0}={1}".format(key, value)
+            for key, value in resource["spec"]["selector"]["matchLabels"].items()
+        ],
         "",
     )
 
-    prev_managed_resource = get_previous_revision(
-        managed_resources["resources"], current_revision
-    )
+    # Selectors can overlap, so only consider revisions controlled by this resource
+    owned_resources = [
+        managed
+        for managed in managed_resources["resources"]
+        if any(
+            owner.get("controller") and owner["uid"] == resource["metadata"]["uid"]
+            for owner in managed["metadata"].get("ownerReferences", [])
+        )
+    ]
+
+    prev_managed_resource = get_previous_revision(owned_resources, current_revision)
     if not prev_managed_resource:
         warn = "No rollout history found for resource %s/%s" % (
             module.params["kind"],
