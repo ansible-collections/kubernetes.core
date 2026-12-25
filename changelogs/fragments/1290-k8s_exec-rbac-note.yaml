@@ -1,0 +1,3 @@
+---
+trivial:
+  - k8s_exec - document that the module needs ``get`` and ``create`` on ``pods/exec``, because the Kubernetes Python client opens the exec stream as a WebSocket (https://github.com/ansible-collections/kubernetes.core/issues/1290).
