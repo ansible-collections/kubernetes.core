@@ -439,7 +439,8 @@ Notes
 -----
 
 .. note::
-   - The authenticated user must have at least read access to the pods resource and write access to the pods/exec resource.
+   - The authenticated user must have ``get`` access to the pods resource, and ``get`` and ``create`` access to the pods/exec resource.
+   - The Kubernetes Python client always opens the exec stream as a WebSocket, which the API server authorizes as ``get`` on pods/exec. From Kubernetes 1.35 it also requires ``create``. A role with only ``create`` on pods/exec, which is enough for ``kubectl exec``, is not enough for this module.
    - To avoid SSL certificate validation errors when ``validate_certs`` is *True*, the full certificate chain for the API server must be provided via ``ca_cert`` or in the kubeconfig file.
 
 

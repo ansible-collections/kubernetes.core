@@ -31,7 +31,9 @@ requirements:
   - "PyYAML >= 3.11"
 
 notes:
-  - The authenticated user must have at least read access to the pods resource and write access to the pods/exec resource.
+  - The authenticated user must have C(get) access to the pods resource, and C(get) and C(create) access to the pods/exec resource.
+  - The Kubernetes Python client always opens the exec stream as a WebSocket, which the API server authorizes as C(get) on pods/exec.
+    From Kubernetes 1.35 it also requires C(create). A role with only C(create) on pods/exec, which is enough for C(kubectl exec), is not enough for this module.
 
 options:
   proxy:
