@@ -104,7 +104,7 @@
         - assert:
             that:
               - result is failed
-              - "\\"('extra' was unexpected)\\" is in result.msg"
+              - "\"('extra' was unexpected)\" is in result.msg"
 
         - name: Explicit fail_on_error=false should override K8S_VALIDATE_FAIL_ON_ERROR
           k8s:
@@ -122,7 +122,7 @@
             that:
               - result is successful
               - "'warnings' in result"
-              - "\\"('extra' was unexpected)\\" in (result.warnings | join('\\n'))"
+              - "\"('extra' was unexpected)\" in (result.warnings | join('\\n'))"
 
         - name: Property with invalid type should fail with strict
           k8s:
