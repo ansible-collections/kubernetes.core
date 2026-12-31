@@ -74,7 +74,9 @@ options:
         Requires the kubernetes-validate python module.
     suboptions:
       fail_on_error:
-        description: whether to fail on validation errors.
+        description:
+          - Whether to fail on validation errors.
+          - Can also be specified via C(K8S_VALIDATE_FAIL_ON_ERROR) environment variable.
         type: bool
       version:
         description: version of Kubernetes to validate against. defaults to Kubernetes server version
@@ -453,6 +455,7 @@ method:
 
 import copy
 
+from ansible.module_utils.basic import env_fallback
 from ansible_collections.kubernetes.core.plugins.module_utils.ansiblemodule import (
     AnsibleModule,
 )
@@ -476,7 +479,10 @@ from ansible_collections.kubernetes.core.plugins.module_utils.k8s.runner import 
 
 def validate_spec():
     return dict(
-        fail_on_error=dict(type="bool"),
+        fail_on_error=dict(
+            type="bool",
+            fallback=(env_fallback, ["K8S_VALIDATE_FAIL_ON_ERROR"]),
+        ),
         version=dict(),
         strict=dict(type="bool", default=True),
     )
