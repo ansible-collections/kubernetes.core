@@ -1,3 +1,2 @@
 minor_changes:
   - k8s - allow configuring ``validate.fail_on_error`` via the ``K8S_VALIDATE_FAIL_ON_ERROR`` environment variable (https://github.com/ansible-collections/kubernetes.core/issues/967).
-  
