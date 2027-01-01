@@ -71,7 +71,9 @@ def daemonset_ready(daemonset: ResourceInstance) -> bool:
     )
 
 
-def statefulset_ready(statefulset: ResourceInstance) -> bool:
+def statefulset_ready(statefulset: Optional[ResourceInstance]) -> bool:
+    if not statefulset or not statefulset.status:
+        return False
     if statefulset.spec.updateStrategy.type == "OnDelete":
         return bool(
             statefulset.status

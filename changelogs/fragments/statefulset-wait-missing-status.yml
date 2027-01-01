@@ -1,0 +1,2 @@
+bugfixes:
+  - k8s - continue polling a StatefulSet that is temporarily missing or has no status instead of raising an AttributeError (https://github.com/ansible-collections/kubernetes.core/pull/1321).

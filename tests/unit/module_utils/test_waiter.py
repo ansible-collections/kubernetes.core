@@ -16,6 +16,7 @@ from ansible_collections.kubernetes.core.plugins.module_utils.k8s.waiter import 
     get_waiter,
     pod_ready,
     resource_absent,
+    statefulset_ready,
 )
 from kubernetes.dynamic.exceptions import NotFoundError
 from kubernetes.dynamic.resource import ResourceInstance
@@ -65,6 +66,45 @@ def test_custom_condition_checks_readiness(pod, expected):
 @pytest.mark.parametrize("deployment,expected", zip(DEPLOYMENTS, [True, False]))
 def test_deployment_ready_checks_readiness(deployment, expected):
     assert deployment_ready(deployment) is expected
+
+
+@pytest.mark.parametrize("strategy", ["RollingUpdate", "OnDelete"])
+def test_statefulset_waits_until_status_is_available(mocker, strategy):
+    definition = {
+        "apiVersion": "apps/v1",
+        "kind": "StatefulSet",
+        "metadata": {"name": "example", "generation": 1},
+        "spec": {"replicas": 1, "updateStrategy": {"type": strategy}},
+    }
+    without_status = ResourceInstance(None, definition)
+    ready = ResourceInstance(
+        None,
+        dict(
+            definition,
+            status={
+                "observedGeneration": 1,
+                "replicas": 1,
+                "updatedReplicas": 1,
+                "readyReplicas": 1,
+                "updateRevision": "example-1",
+                "currentRevision": "example-1",
+            },
+        ),
+    )
+    assert not statefulset_ready(without_status)
+    client = Mock()
+    client.get.side_effect = [NotFoundError(Mock()), without_status, ready]
+    mocker.patch(
+        "ansible_collections.kubernetes.core.plugins.module_utils.k8s.waiter.clock",
+        return_value=iter([0, 1, 2]),
+    )
+    success, instance, elapsed = Waiter(client, Mock(), statefulset_ready).wait(
+        timeout=3, sleep=1, name="example"
+    )
+    assert success is True
+    assert instance == ready.to_dict()
+    assert elapsed == 2
+    assert client.get.call_count == 3
 
 
 def test_dummywaiter_returns_resource_immediately():
