@@ -93,7 +93,7 @@ def _create_auth_spec(module=None, **kwargs) -> Dict:
                     if AUTH_PROXY_HEADERS_SPEC[key].get("type") == "bool":
                         env_value = env_value.lower() not in ["0", "false", "no"]
                     proxy_headers[key] = env_value
-            if proxy_headers is not {}:
+            if proxy_headers:
                 auth[true_name] = proxy_headers
         else:
             env_value = os.getenv(

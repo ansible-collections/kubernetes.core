@@ -3,11 +3,13 @@ import os
 import tempfile
 
 import mock
+import pytest
 import yaml
 from ansible_collections.kubernetes.core.plugins.module_utils.k8s.client import (
     _create_auth_spec,
     _create_configuration,
 )
+from kubernetes.client import Configuration
 from mock import MagicMock
 
 TEST_HOST = "test-host"
@@ -62,12 +64,13 @@ def _assert_configuration(actual, expected):
         assert getattr(actual, key) == value
 
 
+@mock.patch.dict(os.environ, {}, clear=True)
 def test_create_auth_spec_ssl_no_options():
     module = MagicMock()
     module.params = {}
     actual_auth_spec = _create_auth_spec(module)
 
-    assert "proxy_headers" in actual_auth_spec
+    assert "proxy_headers" not in actual_auth_spec
 
 
 def test_create_auth_spec_ssl_options():
@@ -85,7 +88,6 @@ def test_create_auth_spec_ssl_options():
         "key_file": TEST_CLIENT_KEY,
         "ssl_ca_cert": TEST_CERTIFICATE_AUTH,
         "verify_ssl": True,
-        "proxy_headers": {},
     }
 
     module = MagicMock()
@@ -109,7 +111,6 @@ def test_create_auth_spec_ssl_options_no_verify():
         "cert_file": TEST_CLIENT_CERT,
         "key_file": TEST_CLIENT_KEY,
         "verify_ssl": False,
-        "proxy_headers": {},
     }
 
     module = MagicMock()
@@ -136,6 +137,25 @@ def test_create_auth_spec_ssl_proxy():
     actual_auth_spec = _create_auth_spec(module)
 
     assert expected_auth_spec.items() <= actual_auth_spec.items()
+
+
+@pytest.mark.parametrize(
+    ("options", "expected_headers"),
+    [
+        ({}, {"user-agent": "from-client"}),
+        ({"proxy_headers": {}}, {}),
+        ({"proxy_headers": {"user_agent": "from-task"}}, {"user-agent": "from-task"}),
+    ],
+)
+@mock.patch.dict(os.environ, {}, clear=True)
+def test_default_proxy_headers(mocker, options, expected_headers):
+    default = Configuration()
+    default.proxy_headers = {"user-agent": "from-client"}
+    mocker.patch.object(Configuration, "_default", default)
+
+    auth = _create_auth_spec(host=TEST_SSL_HOST, api_key=TEST_DATA, **options)
+
+    assert _create_configuration(auth).proxy_headers == expected_headers
 
 
 def test_load_kube_config_from_file_path():
