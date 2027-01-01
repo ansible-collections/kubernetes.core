@@ -1,2 +1,2 @@
 bugfixes:
-  - k8s client - preserve proxy headers from the default Kubernetes client configuration when no proxy header options or environment variables are set.
+  - k8s client - preserve proxy headers from the default Kubernetes client configuration when no proxy header options or environment variables are set (https://github.com/ansible-collections/kubernetes.core/pull/1322).
